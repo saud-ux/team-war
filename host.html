@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حرب الفرق - شاشة المضيف</title>
+    <link rel="stylesheet" href="/shared/styles.css">
+    <link rel="stylesheet" href="/host/host.css">
+</head>
+<body>
+    <div id="app" class="host-container">
+        <!-- Header -->
+        <header class="host-header">
+            <div class="header-content">
+                <h1>🎮 حرب الفرق</h1>
+                <div id="roomInfo" class="room-info" style="display: none;">
+                    <span id="roomCode" class="room-code"></span>
+                    <button class="btn-small btn-secondary" onclick="copyRoomCode()">نسخ</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="host-main">
+            <!-- Lobby Screen -->
+            <section id="lobbyScreen" class="screen active">
+                <div class="lobby-container">
+                    <h2>الردهة</h2>
+                    <button class="btn-primary btn-large" onclick="createRoom()">إنشاء غرفة جديدة</button>
+                </div>
+            </section>
+
+            <!-- Room Screen -->
+            <section id="roomScreen" class="screen" style="display: none;">
+                <div class="room-container">
+                    <!-- Players List -->
+                    <div class="players-panel">
+                        <h3>اللاعبون (<span id="playerCount">0</span>)</h3>
+                        <div id="playersList" class="players-list"></div>
+                    </div>
+
+                    <!-- Teams Panel -->
+                    <div class="teams-panel">
+                        <h3>الفرق</h3>
+                        <div id="teamsSplit" style="display: none;">
+                            <div id="teamsList" class="teams-list"></div>
+                            <button class="btn-secondary" onclick="showSplitTeamsDialog()">إعادة تقسيم</button>
+                        </div>
+                        <div id="teamsNotSplit" style="display: none;">
+                            <p>لم يتم تقسيم الفرق بعد</p>
+                            <button class="btn-primary" onclick="showSplitTeamsDialog()">قسّم الفرق</button>
+                        </div>
+                    </div>
+
+                    <!-- Question Panel -->
+                    <div class="question-panel">
+                        <h3>السؤال</h3>
+                        <div id="questionNotActive" style="display: none;">
+                            <button class="btn-primary" onclick="showQuestionDialog()">اختر سؤالاً</button>
+                        </div>
+                        <div id="questionActive" style="display: none;">
+                            <div id="currentQuestion" class="current-question"></div>
+                            <div class="timer-display">
+                                <span id="timerValue">20</span> ثانية
+                            </div>
+                            <div id="answerProgress" class="answer-progress"></div>
+                            <button class="btn-danger" onclick="revealAnswer()">اكشف الإجابة</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Reveal Screen -->
+            <section id="revealScreen" class="screen" style="display: none;">
+                <div class="reveal-container">
+                    <h2>النتيجة</h2>
+                    <div id="revealContent" class="reveal-content"></div>
+                    <button class="btn-primary btn-large" onclick="nextRound()">الجولة التالية</button>
+                </div>
+            </section>
+
+            <!-- Game Over Screen -->
+            <section id="gameOverScreen" class="screen" style="display: none;">
+                <div class="game-over-container">
+                    <h2>انتهت اللعبة!</h2>
+                    <div id="gameOverContent" class="game-over-content"></div>
+                    <div class="game-over-buttons">
+                        <button class="btn-primary btn-large" onclick="rematch()">إعادة</button>
+                        <button class="btn-secondary btn-large" onclick="newRoom()">غرفة جديدة</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Dialogs -->
+        <div id="splitTeamsDialog" class="modal" style="display: none;">
+            <div class="modal-content">
+                <h3>قسّم الفرق</h3>
+                <label>عدد الفرق:</label>
+                <select id="teamCountSelect">
+                    <option value="2">فريقان</option>
+                    <option value="3">ثلاث فرق</option>
+                </select>
+                <div class="modal-buttons">
+                    <button class="btn-primary" onclick="splitTeams()">تقسيم</button>
+                    <button class="btn-secondary" onclick="closeDialog('splitTeamsDialog')">إلغاء</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="questionDialog" class="modal" style="display: none;">
+            <div class="modal-content question-dialog">
+                <h3>اختر سؤالاً</h3>
+                
+                <!-- Question Bank Tab -->
+                <div id="bankTab" class="tab-content active">
+                    <label>الفئة:</label>
+                    <select id="categoryFilter" onchange="filterQuestions()">
+                        <option value="">جميع الفئات</option>
+                    </select>
+
+                    <label>المستوى:</label>
+                    <select id="difficultyFilter" onchange="filterQuestions()">
+                        <option value="">جميع المستويات</option>
+                        <option value="سهل">سهل</option>
+                        <option value="متوسط">متوسط</option>
+                        <option value="صعب">صعب</option>
+                    </select>
+
+                    <button class="btn-secondary" onclick="getRandomQuestion()">سؤال عشوائي</button>
+
+                    <div id="questionsList" class="questions-list"></div>
+                </div>
+
+                <!-- Custom Question Tab -->
+                <div id="customTab" class="tab-content">
+                    <label>نص السؤال:</label>
+                    <textarea id="customText" placeholder="أدخل السؤال..."></textarea>
+
+                    <label>الخيارات:</label>
+                    <input type="text" id="option0" placeholder="الخيار 1">
+                    <input type="text" id="option1" placeholder="الخيار 2">
+                    <input type="text" id="option2" placeholder="الخيار 3">
+                    <input type="text" id="option3" placeholder="الخيار 4">
+
+                    <label>الإجابة الصحيحة:</label>
+                    <select id="correctIndex">
+                        <option value="0">الخيار 1</option>
+                        <option value="1">الخيار 2</option>
+                        <option value="2">الخيار 3</option>
+                        <option value="3">الخيار 4</option>
+                    </select>
+
+                    <label>الفئة:</label>
+                    <select id="customCategory"></select>
+
+                    <label>المستوى:</label>
+                    <select id="customDifficulty">
+                        <option value="سهل">سهل</option>
+                        <option value="متوسط">متوسط</option>
+                        <option value="صعب">صعب</option>
+                    </select>
+
+                    <label>المؤقت (ثانية):</label>
+                    <input type="number" id="customTimer" value="20" min="5" max="120">
+                </div>
+
+                <div class="modal-buttons">
+                    <button class="btn-primary" onclick="startQuestion()">ابدأ السؤال</button>
+                    <button class="btn-secondary" onclick="closeDialog('questionDialog')">إلغاء</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error Alert -->
+        <div id="errorAlert" class="alert alert-danger" style="display: none; position: fixed; top: 20px; right: 20px; z-index: 1000;">
+            <span id="errorMessage"></span>
+        </div>
+    </div>
+
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="/shared/strings.js"></script>
+    <script src="/shared/socketClient.js"></script>
+    <script src="/host/host.js"></script>
+</body>
+</html>

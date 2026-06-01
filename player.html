@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حرب الفرق - شاشة اللاعب</title>
+    <link rel="stylesheet" href="/shared/styles.css">
+    <link rel="stylesheet" href="/player/player.css">
+</head>
+<body>
+    <div id="app" class="player-container">
+        <!-- Join Screen -->
+        <section id="joinScreen" class="screen active">
+            <div class="join-container">
+                <h1>🎮 حرب الفرق</h1>
+                <div class="join-form">
+                    <label>رمز الغرفة:</label>
+                    <input type="text" id="roomCodeInput" placeholder="مثال: 4F7K" maxlength="4" style="text-transform: uppercase;">
+
+                    <label>اسمك:</label>
+                    <input type="text" id="nameInput" placeholder="أدخل اسمك" maxlength="16">
+
+                    <button class="btn-primary btn-large btn-block" onclick="joinGame()">انضم للعبة</button>
+                </div>
+                <div id="joinError" class="alert alert-danger" style="display: none;"></div>
+            </div>
+        </section>
+
+        <!-- Lobby Screen -->
+        <section id="lobbyScreen" class="screen" style="display: none;">
+            <div class="lobby-container">
+                <h2>في انتظار المضيف...</h2>
+                <div class="player-info">
+                    <div class="info-item">
+                        <span class="label">اسمك:</span>
+                        <span id="playerName" class="value"></span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">فريقك:</span>
+                        <span id="playerTeam" class="value">في الانتظار...</span>
+                    </div>
+                </div>
+                <div class="spinner"></div>
+                <p class="text-muted">جاري انتظار بدء اللعبة...</p>
+            </div>
+        </section>
+
+        <!-- Question Screen -->
+        <section id="questionScreen" class="screen" style="display: none;">
+            <div class="question-container">
+                <div class="question-header">
+                    <h2 id="questionText"></h2>
+                </div>
+
+                <div class="timer">
+                    <span id="timerValue">20</span>
+                </div>
+
+                <div id="answerButtons" class="answer-buttons"></div>
+
+                <div id="submittedMessage" class="submitted-message" style="display: none;">
+                    ✓ تم الإرسال
+                </div>
+            </div>
+        </section>
+
+        <!-- Reveal Screen -->
+        <section id="revealScreen" class="screen" style="display: none;">
+            <div class="reveal-container">
+                <h2>النتيجة</h2>
+
+                <div id="revealContent" class="reveal-content"></div>
+
+                <div id="eliminatedMessage" class="alert alert-danger" style="display: none;">
+                    ❌ خرجت من اللعبة
+                </div>
+
+                <div id="teamResult" class="team-result"></div>
+
+                <p class="text-muted text-center">في انتظار الجولة التالية...</p>
+            </div>
+        </section>
+
+        <!-- Game Over Screen -->
+        <section id="gameOverScreen" class="screen" style="display: none;">
+            <div class="game-over-container">
+                <h2>انتهت اللعبة!</h2>
+                <div id="gameOverContent" class="game-over-content"></div>
+                <p class="text-muted">في انتظار المضيف...</p>
+            </div>
+        </section>
+
+        <!-- Spectator Screen -->
+        <section id="spectatorScreen" class="screen" style="display: none;">
+            <div class="spectator-container">
+                <h2>أنت متفرج</h2>
+                <p>خرجت من اللعبة، لكن يمكنك متابعة اللعبة</p>
+                <div id="spectatorContent"></div>
+            </div>
+        </section>
+
+        <!-- Header -->
+        <header class="player-header">
+            <div class="header-left">
+                <span id="headerTeam"></span>
+            </div>
+            <div class="header-center">
+                <span id="headerStatus"></span>
+            </div>
+            <div class="header-right">
+                <span id="headerName"></span>
+            </div>
+        </header>
+    </div>
+
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="/shared/strings.js"></script>
+    <script src="/shared/socketClient.js"></script>
+    <script src="/player/player.js"></script>
+</body>
+</html>
